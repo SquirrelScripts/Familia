@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Family Tree — SquirrelScripts</title>
-<meta name="description" content="A quick, static family tree. Edit data.json, get a tree." />
+<meta name="description" content="A quick, static family tree with a timeline and on-this-day fun facts. Edit data.json, get a tree." />
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -68,13 +68,10 @@
     font-size: clamp(2.2rem, 6vw, 3.8rem); line-height: 0.98; letter-spacing: -0.035em;
     margin: 12px 0 12px;
   }
-  .hero p.lede { font-size: clamp(1rem, 2.2vw, 1.2rem); color: var(--taupe); max-width: 46ch; }
+  .hero p.lede { font-size: clamp(1rem, 2.2vw, 1.2rem); color: var(--taupe); max-width: 50ch; }
 
   /* ---------- tree ---------- */
-  .tree-scroll {
-    overflow-x: auto; padding: 30px 0 60px;
-    -webkit-overflow-scrolling: touch;
-  }
+  .tree-scroll { overflow-x: auto; padding: 30px 0 40px; -webkit-overflow-scrolling: touch; }
   .tree { display: inline-block; min-width: 100%; text-align: center; padding: 0 20px; }
 
   ul.branch { display: flex; justify-content: center; padding-top: 26px; position: relative; list-style: none; }
@@ -83,7 +80,6 @@
     display: flex; flex-direction: column; align-items: center;
   }
 
-  /* connectors */
   ul.branch li::before, ul.branch li::after {
     content: ""; position: absolute; top: 0; width: 50%; height: 26px;
     border-top: 2px solid var(--line-solid);
@@ -95,7 +91,6 @@
   ul.branch li:last-child::before { border-right: 2px solid var(--line-solid); border-radius: 0 6px 0 0; }
   ul.branch li:first-child::after { border-left: 2px solid var(--line-solid); border-radius: 6px 0 0 0; }
 
-  /* vertical drop from a node down to its children row */
   ul.branch::before {
     content: ""; position: absolute; top: 0; left: 50%;
     height: 26px; border-left: 2px solid var(--line-solid);
@@ -103,26 +98,73 @@
   .tree > ul.branch { padding-top: 0; }
   .tree > ul.branch::before { display: none; }
 
-  /* couple card = one or two people side by side */
   .couple {
     display: inline-flex; align-items: stretch; gap: 0;
     background: var(--surface); border: 1px solid var(--line-solid);
     border-radius: var(--r); box-shadow: 0 14px 34px -22px #000;
-    transition: transform .15s ease, border-color .2s, background .2s;
     position: relative; z-index: 1;
   }
-  .couple:hover { transform: translateY(-3px); border-color: #6a4f2e; background: var(--surface-hi); }
-
-  .person { padding: 12px 16px; min-width: 130px; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+  .person {
+    padding: 12px 16px; min-width: 130px; text-align: center;
+    display: flex; flex-direction: column; justify-content: center; gap: 2px;
+    cursor: help; border-radius: var(--r);
+    transition: transform .15s ease, background .2s;
+  }
+  .person:hover, .person:focus-visible { transform: translateY(-2px); background: var(--surface-hi); outline: none; }
+  .person:focus-visible { box-shadow: inset 0 0 0 2px var(--amber); }
   .person + .person { border-left: 1px dashed var(--line-solid); }
   .person .nm { font-family: "Bricolage Grotesque"; font-weight: 700; font-size: 1rem; color: var(--parch); letter-spacing: -0.01em; }
-  .person .yrs { font-family: "JetBrains Mono", monospace; font-size: 0.72rem; color: var(--amber); letter-spacing: 0.03em; }
+  .person .yrs { font-family: "JetBrains Mono", monospace; font-size: 0.68rem; color: var(--amber); letter-spacing: 0.02em; }
   .person .note { font-size: 0.74rem; color: var(--taupe); line-height: 1.35; max-width: 20ch; margin: 2px auto 0; }
   .person.spouse .nm { color: var(--taupe); font-weight: 600; }
   .person.spouse .yrs { color: var(--moss); }
 
+  /* ---------- timeline ---------- */
+  .timeline-sec { padding: 30px 0 70px; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 6px; }
+  .sec-head h2 { font-family: "Bricolage Grotesque"; font-weight: 800; font-size: clamp(1.6rem, 4vw, 2.3rem); letter-spacing: -0.03em; }
+  .timeline-sec p.hint { color: var(--taupe); font-size: 0.92rem; margin-bottom: 40px; }
+
+  .timeline { position: relative; height: 130px; margin: 0 6px; }
+  .timeline::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%;
+    height: 2px; background: linear-gradient(90deg, transparent, var(--line-solid) 6%, var(--line-solid) 94%, transparent);
+  }
+  .dot {
+    position: absolute; top: 50%; transform: translate(-50%, -50%);
+    width: 15px; height: 15px; border-radius: 50%;
+    background: var(--amber); border: 2px solid var(--bark);
+    padding: 0; cursor: pointer; z-index: 2;
+    transition: transform .12s ease, background .2s, box-shadow .2s;
+  }
+  .dot:hover, .dot:focus-visible {
+    transform: translate(-50%, -50%) scale(1.5);
+    background: #ffc056; outline: none; box-shadow: 0 0 0 4px #f0a83033;
+  }
+  .dot .yr {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    font-family: "JetBrains Mono", monospace; font-size: 0.64rem; color: var(--taupe);
+    pointer-events: none; white-space: nowrap;
+  }
+  .dot.up .yr { bottom: 20px; }
+  .dot.down .yr { top: 20px; }
+
+  /* ---------- tooltip ---------- */
+  .tip {
+    position: fixed; z-index: 50; display: none;
+    width: min(320px, 82vw);
+    background: var(--bark-2); border: 1px solid var(--line-solid);
+    border-radius: 12px; padding: 14px 16px;
+    box-shadow: 0 24px 60px -24px #000; pointer-events: none;
+  }
+  .tip .tip-nm { font-family: "Bricolage Grotesque"; font-weight: 800; font-size: 1.05rem; color: var(--parch); }
+  .tip .tip-bd { font-family: "JetBrains Mono", monospace; font-size: 0.72rem; color: var(--amber); margin-top: 2px; }
+  .tip .tip-note { font-size: 0.82rem; color: var(--taupe); margin-top: 6px; font-style: italic; }
+  .tip .tip-fact { font-size: 0.88rem; color: var(--parch); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); line-height: 1.5; }
+  .tip .tip-fact b { color: var(--moss); }
+
   /* ---------- footer ---------- */
-  footer { border-top: 1px solid var(--line); padding: 26px 0 46px; margin-top: 20px; }
+  footer { border-top: 1px solid var(--line); padding: 26px 0 46px; }
   .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
   .foot a { color: var(--taupe); text-decoration: none; }
   .foot a:hover { color: var(--amber); }
@@ -131,7 +173,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .couple:hover { transform: none; }
+    .person:hover, .dot:hover, .dot:focus-visible { transform: translate(-50%, -50%); }
   }
 </style>
 </head>
@@ -142,6 +184,7 @@
     <div class="brand"><span class="nut">🌳</span> <span id="brand-txt">Family Tree</span></div>
     <nav>
       <a href="https://squirrelscripts.github.io/">← SquirrelScripts</a>
+      <a href="#timeline-sec">Timeline</a>
       <a href="https://github.com/SquirrelScripts/Familia" target="_blank" rel="noopener">GitHub ↗</a>
     </nav>
   </div>
@@ -151,7 +194,7 @@
   <section class="hero">
     <div class="mono eyebrow">// roots &amp; branches</div>
     <h1 id="title">Family Tree</h1>
-    <p class="lede" id="subtitle">Edit <b>data.json</b>, refresh, and the tree grows itself.</p>
+    <p class="lede" id="subtitle">Hover anyone to see their birthday and what happened on it. Edit <b>data.json</b> to grow your tree.</p>
   </section>
 </main>
 
@@ -159,15 +202,25 @@
   <div class="tree wrap" id="tree"></div>
 </div>
 
+<section class="timeline-sec wrap" id="timeline-sec">
+  <div class="sec-head"><h2>Timeline</h2><span class="mono" id="tl-count"></span></div>
+  <p class="hint">Run your mouse over a dot — it shows who was born that year and a fun fact about their birthday. 🐿️</p>
+  <div class="timeline" id="timeline"></div>
+</section>
+
 <footer>
   <div class="wrap foot">
     <span class="mono">© <span id="year"></span> · built in a tree 🐿️</span>
-    <span class="mono"><a href="https://github.com/SquirrelScripts/Familia" target="_blank" rel="noopener">edit on github</a></span>
+    <span class="mono">fun facts via <a href="https://byabbe.se/on-this-day/" target="_blank" rel="noopener">on-this-day</a> · <a href="https://github.com/SquirrelScripts/Familia" target="_blank" rel="noopener">edit on github</a></span>
   </div>
 </footer>
 
+<div class="tip" id="tip" role="tooltip"></div>
+
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
+
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
   // Fallback data — lets the page work when opened directly (file://) without a server.
   const FALLBACK = {
@@ -178,51 +231,167 @@
 
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
-  function years(p){
-    if (!p.born && !p.died) return "";
-    return (p.born || "?") + (p.died ? " – " + p.died : "");
+  function birthYear(p){ return p.birthdate ? Number(p.birthdate.slice(0,4)) : null; }
+
+  function fmtDate(iso){
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    if (!m) return iso || "";
+    return `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}`;
   }
 
+  function yearsLabel(p){
+    const by = birthYear(p);
+    if (!by && !p.died) return "";
+    return "b. " + (by || "?") + (p.died ? " · d. " + p.died : "");
+  }
+
+  // ---- fun facts: byabbe.se "on this day", cached per month-day ----
+  const factCache = new Map();
+  function getFact(birthdate, forYear){
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthdate || "");
+    if (!m) return Promise.resolve(null);
+    const mm = Number(m[2]), dd = Number(m[3]);
+    const key = mm + "-" + dd;
+    if (!factCache.has(key)){
+      const p = fetch(`https://byabbe.se/on-this-day/${mm}/${dd}/events.json`)
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(j => (j.events || []).map(e => ({ year: Number(e.year), text: e.description, date: j.date })))
+        .catch(() => null);
+      factCache.set(key, p);
+    }
+    // pick the event whose year is closest to this person's birth year
+    return factCache.get(key).then(events => {
+      if (!events || !events.length) return null;
+      let best = events[0];
+      for (const e of events) {
+        if (Math.abs(e.year - forYear) < Math.abs(best.year - forYear)) best = e;
+      }
+      return best;
+    });
+  }
+
+  // ---- shared tooltip ----
+  const tip = document.getElementById('tip');
+
+  function placeTip(el){
+    tip.style.display = 'block';
+    const r = el.getBoundingClientRect();
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = r.left + r.width / 2 - tw / 2;
+    let top  = r.top - th - 12;
+    if (top < 8) top = r.bottom + 12;                       // flip below if no room above
+    left = Math.max(8, Math.min(left, window.innerWidth - tw - 8));
+    tip.style.left = left + 'px';
+    tip.style.top  = top + 'px';
+  }
+
+  function showTip(el, p){
+    tip.dataset.pid = String(p.id);
+    const bd = fmtDate(p.birthdate);
+    tip.innerHTML =
+      `<div class="tip-nm">${esc(p.name)}</div>` +
+      (bd ? `<div class="tip-bd">born ${esc(bd)}</div>` : "") +
+      (p.note ? `<div class="tip-note">“${esc(p.note)}”</div>` : "") +
+      (p.birthdate ? `<div class="tip-fact">🔎 looking up what happened…</div>` : "");
+    placeTip(el);
+    if (p.birthdate){
+      getFact(p.birthdate, birthYear(p)).then(f => {
+        if (tip.dataset.pid !== String(p.id)) return;       // moved on already
+        const fe = tip.querySelector('.tip-fact');
+        if (!fe) return;
+        fe.innerHTML = f
+          ? `On ${esc(f.date)}, <b>${f.year}</b>: ${esc(f.text)}`
+          : "No fun fact found for this day.";
+        placeTip(el);
+      });
+    }
+  }
+  function hideTip(){ tip.style.display = 'none'; tip.dataset.pid = ""; }
+
+  // ---- render tree ----
+  const PEOPLE = [];   // flat list, index = id
+
+  function register(p){ const id = PEOPLE.length; PEOPLE.push({ id, ...p }); return id; }
+
   function personCard(p, isSpouse){
-    const yrs = years(p);
-    return `<div class="person${isSpouse ? ' spouse' : ''}">
+    const id = register(p);
+    const yrs = yearsLabel(p);
+    return `<div class="person${isSpouse ? ' spouse' : ''}" data-pid="${id}" tabindex="0">
       <span class="nm">${esc(p.name)}</span>
       ${yrs ? `<span class="yrs">${esc(yrs)}</span>` : ""}
       ${p.note ? `<span class="note">${esc(p.note)}</span>` : ""}
     </div>`;
   }
 
-  // Recursively render a node (person + optional partner) and its children.
   function renderNode(node){
     let couple = `<div class="couple">${personCard(node, false)}`;
     if (node.partner) couple += personCard(node.partner, true);
     couple += `</div>`;
-
-    let childrenHtml = "";
+    let children = "";
     if (Array.isArray(node.children) && node.children.length){
-      childrenHtml = `<ul class="branch">${node.children.map(c => `<li>${renderNode(c)}</li>`).join("")}</ul>`;
+      children = `<ul class="branch">${node.children.map(c => `<li>${renderNode(c)}</li>`).join("")}</ul>`;
     }
-    return couple + childrenHtml;
+    return couple + children;
+  }
+
+  function buildTimeline(){
+    const withYear = PEOPLE.filter(p => birthYear(p) != null);
+    const tl = document.getElementById('timeline');
+    document.getElementById('tl-count').textContent =
+      `${withYear.length} ${withYear.length === 1 ? 'person' : 'people'}`;
+    if (!withYear.length) return;
+    const years = withYear.map(birthYear);
+    const min = Math.min(...years), max = Math.max(...years);
+    withYear.sort((a, b) => birthYear(a) - birthYear(b));
+    withYear.forEach((p, i) => {
+      const y = birthYear(p);
+      const left = max === min ? 50 : ((y - min) / (max - min)) * 100;
+      const dot = document.createElement('button');
+      dot.className = 'dot ' + (i % 2 ? 'down' : 'up');
+      dot.style.left = left + '%';
+      dot.dataset.pid = String(p.id);
+      dot.setAttribute('aria-label', `${p.name}, born ${y}`);
+      dot.innerHTML = `<span class="yr">${y}</span>`;
+      tl.appendChild(dot);
+    });
+  }
+
+  function wireHovers(){
+    document.querySelectorAll('[data-pid]').forEach(el => {
+      const p = PEOPLE[Number(el.dataset.pid)];
+      if (!p) return;
+      el.addEventListener('mouseenter', () => showTip(el, p));
+      el.addEventListener('mouseleave', hideTip);
+      el.addEventListener('focus', () => showTip(el, p));
+      el.addEventListener('blur', hideTip);
+      // touch: tap toggles
+      el.addEventListener('click', () => {
+        if (tip.dataset.pid === String(p.id) && tip.style.display === 'block') hideTip();
+        else showTip(el, p);
+      });
+    });
+    window.addEventListener('scroll', hideTip, { passive: true });
   }
 
   function draw(data){
+    PEOPLE.length = 0;
     document.getElementById('title').textContent = data.title || "Family Tree";
     document.getElementById('brand-txt').textContent = data.title || "Family Tree";
     document.title = (data.title || "Family Tree") + " — SquirrelScripts";
     if (data.subtitle) document.getElementById('subtitle').innerHTML = esc(data.subtitle);
     document.getElementById('tree').innerHTML =
       `<ul class="branch"><li>${renderNode(data.root)}</li></ul>`;
+    buildTimeline();
+    wireHovers();
   }
 
   fetch('data.json', { cache: 'no-store' })
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(draw)
     .catch(() => {
-      // file:// or missing file — show fallback + a friendly hint
       draw(FALLBACK);
-      const t = document.getElementById('tree');
-      t.insertAdjacentHTML('beforebegin',
-        '<p class="err wrap">Could not load data.json (this is normal when opening the file directly — run a local server or view it on GitHub Pages).</p>');
+      document.getElementById('tree').insertAdjacentHTML('beforebegin',
+        '<p class="err wrap">Could not load data.json (normal when opening the file directly — run a local server or view it on GitHub Pages).</p>');
     });
 </script>
 

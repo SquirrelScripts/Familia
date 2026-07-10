@@ -3,32 +3,32 @@
   "subtitle": "a stash of roots and branches",
   "root": {
     "name": "John Doe",
-    "born": "1932",
+    "birthdate": "1932-05-14",
     "died": "2011",
     "note": "Planted the first acorn.",
-    "partner": { "name": "Jane Doe", "born": "1935", "died": "2018" },
+    "partner": { "name": "Jane Doe", "birthdate": "1935-09-02", "died": "2018" },
     "children": [
       {
         "name": "Robert Doe",
-        "born": "1958",
-        "partner": { "name": "Mary Doe", "born": "1960" },
+        "birthdate": "1958-03-21",
+        "partner": { "name": "Mary Doe", "birthdate": "1960-11-08" },
         "children": [
-          { "name": "Emily Doe", "born": "1985", "partner": { "name": "Sam Roe", "born": "1984" },
+          { "name": "Emily Doe", "birthdate": "1985-07-04", "partner": { "name": "Sam Roe", "birthdate": "1984-12-25" },
             "children": [
-              { "name": "Ava Roe", "born": "2012" },
-              { "name": "Leo Roe", "born": "2015" }
+              { "name": "Ava Roe", "birthdate": "2012-06-18" },
+              { "name": "Leo Roe", "birthdate": "2015-01-30" }
             ]
           },
-          { "name": "Daniel Doe", "born": "1988" }
+          { "name": "Daniel Doe", "birthdate": "1988-10-12" }
         ]
       },
       {
         "name": "Susan Poe",
-        "born": "1961",
+        "birthdate": "1961-08-19",
         "note": "Moved out west.",
-        "partner": { "name": "Tom Poe", "born": "1959" },
+        "partner": { "name": "Tom Poe", "birthdate": "1959-04-01" },
         "children": [
-          { "name": "Grace Poe", "born": "1990" }
+          { "name": "Grace Poe", "birthdate": "1990-02-14" }
         ]
       }
     ]
