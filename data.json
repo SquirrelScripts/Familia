@@ -1,0 +1,36 @@
+{
+  "title": "The Doe Family Tree",
+  "subtitle": "a stash of roots and branches",
+  "root": {
+    "name": "John Doe",
+    "born": "1932",
+    "died": "2011",
+    "note": "Planted the first acorn.",
+    "partner": { "name": "Jane Doe", "born": "1935", "died": "2018" },
+    "children": [
+      {
+        "name": "Robert Doe",
+        "born": "1958",
+        "partner": { "name": "Mary Doe", "born": "1960" },
+        "children": [
+          { "name": "Emily Doe", "born": "1985", "partner": { "name": "Sam Roe", "born": "1984" },
+            "children": [
+              { "name": "Ava Roe", "born": "2012" },
+              { "name": "Leo Roe", "born": "2015" }
+            ]
+          },
+          { "name": "Daniel Doe", "born": "1988" }
+        ]
+      },
+      {
+        "name": "Susan Poe",
+        "born": "1961",
+        "note": "Moved out west.",
+        "partner": { "name": "Tom Poe", "born": "1959" },
+        "children": [
+          { "name": "Grace Poe", "born": "1990" }
+        ]
+      }
+    ]
+  }
+}

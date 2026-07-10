@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Family Tree — SquirrelScripts</title>
+<meta name="description" content="A quick, static family tree. Edit data.json, get a tree." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bark:    #1b1510;
+    --bark-2:  #241c14;
+    --surface: #2c2218;
+    --surface-hi: #34291d;
+    --line:    #44342233;
+    --line-solid: #44342288;
+    --parch:   #f2e8d5;
+    --taupe:   #ab9678;
+    --amber:   #f0a830;
+    --rust:    #c4603a;
+    --moss:    #9aab5e;
+    --r: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bark);
+    color: var(--parch);
+    font-family: "Hanken Grotesk", system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(60rem 40rem at 80% -10%, #3a2c1b55, transparent),
+      radial-gradient(50rem 40rem at -10% 20%, #2e231640, transparent);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  .wrap { width: min(1200px, 94vw); margin-inline: auto; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.78rem; letter-spacing: 0.04em; color: var(--taupe); }
+
+  /* ---------- top bar ---------- */
+  header {
+    position: sticky; top: 0; z-index: 20;
+    backdrop-filter: blur(10px);
+    background: #1b1510cc;
+    border-bottom: 1px solid var(--line);
+  }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: "Bricolage Grotesque"; font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; }
+  .brand .nut { font-size: 1.3rem; transform: translateY(-1px); }
+  .bar nav { display: flex; gap: 22px; align-items: center; }
+  .bar nav a { color: var(--taupe); text-decoration: none; font-size: 0.92rem; transition: color .2s; }
+  .bar nav a:hover { color: var(--parch); }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 56px 0 26px; }
+  .eyebrow { color: var(--amber); }
+  .hero h1 {
+    font-family: "Bricolage Grotesque"; font-weight: 800;
+    font-size: clamp(2.2rem, 6vw, 3.8rem); line-height: 0.98; letter-spacing: -0.035em;
+    margin: 12px 0 12px;
+  }
+  .hero p.lede { font-size: clamp(1rem, 2.2vw, 1.2rem); color: var(--taupe); max-width: 46ch; }
+
+  /* ---------- tree ---------- */
+  .tree-scroll {
+    overflow-x: auto; padding: 30px 0 60px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tree { display: inline-block; min-width: 100%; text-align: center; padding: 0 20px; }
+
+  ul.branch { display: flex; justify-content: center; padding-top: 26px; position: relative; list-style: none; }
+  ul.branch li {
+    list-style: none; position: relative; padding: 26px 12px 0 12px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+
+  /* connectors */
+  ul.branch li::before, ul.branch li::after {
+    content: ""; position: absolute; top: 0; width: 50%; height: 26px;
+    border-top: 2px solid var(--line-solid);
+  }
+  ul.branch li::before { right: 50%; border-right: 2px solid var(--line-solid); }
+  ul.branch li::after  { left: 50%; }
+  ul.branch li:only-child::before, ul.branch li:only-child::after { display: none; }
+  ul.branch li:first-child::before, ul.branch li:last-child::after { border: 0; }
+  ul.branch li:last-child::before { border-right: 2px solid var(--line-solid); border-radius: 0 6px 0 0; }
+  ul.branch li:first-child::after { border-left: 2px solid var(--line-solid); border-radius: 6px 0 0 0; }
+
+  /* vertical drop from a node down to its children row */
+  ul.branch::before {
+    content: ""; position: absolute; top: 0; left: 50%;
+    height: 26px; border-left: 2px solid var(--line-solid);
+  }
+  .tree > ul.branch { padding-top: 0; }
+  .tree > ul.branch::before { display: none; }
+
+  /* couple card = one or two people side by side */
+  .couple {
+    display: inline-flex; align-items: stretch; gap: 0;
+    background: var(--surface); border: 1px solid var(--line-solid);
+    border-radius: var(--r); box-shadow: 0 14px 34px -22px #000;
+    transition: transform .15s ease, border-color .2s, background .2s;
+    position: relative; z-index: 1;
+  }
+  .couple:hover { transform: translateY(-3px); border-color: #6a4f2e; background: var(--surface-hi); }
+
+  .person { padding: 12px 16px; min-width: 130px; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+  .person + .person { border-left: 1px dashed var(--line-solid); }
+  .person .nm { font-family: "Bricolage Grotesque"; font-weight: 700; font-size: 1rem; color: var(--parch); letter-spacing: -0.01em; }
+  .person .yrs { font-family: "JetBrains Mono", monospace; font-size: 0.72rem; color: var(--amber); letter-spacing: 0.03em; }
+  .person .note { font-size: 0.74rem; color: var(--taupe); line-height: 1.35; max-width: 20ch; margin: 2px auto 0; }
+  .person.spouse .nm { color: var(--taupe); font-weight: 600; }
+  .person.spouse .yrs { color: var(--moss); }
+
+  /* ---------- footer ---------- */
+  footer { border-top: 1px solid var(--line); padding: 26px 0 46px; margin-top: 20px; }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .foot a { color: var(--taupe); text-decoration: none; }
+  .foot a:hover { color: var(--amber); }
+
+  .err { color: var(--rust); font-family: "JetBrains Mono", monospace; font-size: 0.85rem; padding: 20px 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .couple:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <div class="brand"><span class="nut">🌳</span> <span id="brand-txt">Family Tree</span></div>
+    <nav>
+      <a href="https://squirrelscripts.github.io/">← SquirrelScripts</a>
+      <a href="https://github.com/SquirrelScripts/Familia" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="mono eyebrow">// roots &amp; branches</div>
+    <h1 id="title">Family Tree</h1>
+    <p class="lede" id="subtitle">Edit <b>data.json</b>, refresh, and the tree grows itself.</p>
+  </section>
+</main>
+
+<div class="tree-scroll">
+  <div class="tree wrap" id="tree"></div>
+</div>
+
+<footer>
+  <div class="wrap foot">
+    <span class="mono">© <span id="year"></span> · built in a tree 🐿️</span>
+    <span class="mono"><a href="https://github.com/SquirrelScripts/Familia" target="_blank" rel="noopener">edit on github</a></span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Fallback data — lets the page work when opened directly (file://) without a server.
+  const FALLBACK = {
+    title: "Family Tree",
+    subtitle: "Edit data.json to grow your tree.",
+    root: { name: "Add your family in data.json", children: [] }
+  };
+
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  function years(p){
+    if (!p.born && !p.died) return "";
+    return (p.born || "?") + (p.died ? " – " + p.died : "");
+  }
+
+  function personCard(p, isSpouse){
+    const yrs = years(p);
+    return `<div class="person${isSpouse ? ' spouse' : ''}">
+      <span class="nm">${esc(p.name)}</span>
+      ${yrs ? `<span class="yrs">${esc(yrs)}</span>` : ""}
+      ${p.note ? `<span class="note">${esc(p.note)}</span>` : ""}
+    </div>`;
+  }
+
+  // Recursively render a node (person + optional partner) and its children.
+  function renderNode(node){
+    let couple = `<div class="couple">${personCard(node, false)}`;
+    if (node.partner) couple += personCard(node.partner, true);
+    couple += `</div>`;
+
+    let childrenHtml = "";
+    if (Array.isArray(node.children) && node.children.length){
+      childrenHtml = `<ul class="branch">${node.children.map(c => `<li>${renderNode(c)}</li>`).join("")}</ul>`;
+    }
+    return couple + childrenHtml;
+  }
+
+  function draw(data){
+    document.getElementById('title').textContent = data.title || "Family Tree";
+    document.getElementById('brand-txt').textContent = data.title || "Family Tree";
+    document.title = (data.title || "Family Tree") + " — SquirrelScripts";
+    if (data.subtitle) document.getElementById('subtitle').innerHTML = esc(data.subtitle);
+    document.getElementById('tree').innerHTML =
+      `<ul class="branch"><li>${renderNode(data.root)}</li></ul>`;
+  }
+
+  fetch('data.json', { cache: 'no-store' })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(draw)
+    .catch(() => {
+      // file:// or missing file — show fallback + a friendly hint
+      draw(FALLBACK);
+      const t = document.getElementById('tree');
+      t.insertAdjacentHTML('beforebegin',
+        '<p class="err wrap">Could not load data.json (this is normal when opening the file directly — run a local server or view it on GitHub Pages).</p>');
+    });
+</script>
+
+</body>
+</html>
